@@ -82,14 +82,43 @@
                 </MudItem>
 
                 <MudItem xs="12">
-                    <MudTextField T="string"
-                                  Label="@Localizer["input-company-name"]"
-                                  @bind-Value="_companyName"
-                                  MaxLength="256"
-                                  Immediate="true"
-                                  Variant="Variant.Outlined"
-                                  Adornment="Adornment.Start"
-                                  AdornmentIcon="@Icons.Material.Filled.Business"/>
+                    <MudSelect
+                        T="Guid?"
+                        Label="@Localizer["input-company-name"]"
+                        @bind-Value="_model.CompanyId"
+                        Variant="Variant.Outlined"
+                        Clearable="true"
+                        Adornment="Adornment.Start"
+                        AdornmentIcon="@Icons.Material.Filled.Business">
+                        @if (!_companiesLoaded)
+                        {
+                            <MudProgressLinear Indeterminate="true" Color="Color.Primary"/>
+                        }
+                        else if (_companies.Count == 0)
+                        {
+                            <MudAlert
+                                Severity="Severity.Warning"
+                                Variant="Variant.Outlined">
+                                @Localizer["message-no-companies-available"]
+                                <MudLink
+                                    Href="/companies/add-company">
+                                    @Localizer["message-add-company"]
+                                </MudLink>
+                            </MudAlert>
+                        }
+                        else
+                        {
+                            @foreach (var company in _companies)
+                            {
+                                <MudSelectItem
+                                    T="Guid?"
+                                    Value="@company.Id">
+                                    @company.Name
+                                </MudSelectItem>
+                            }
+                        }
+                      
+                    </MudSelect>
                 </MudItem>
             </MudGrid>
 
@@ -131,6 +160,32 @@
 @code {
    
     private bool _loading;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            var response = await CompaniesService.GetAllCompaniesAsync();
+            if (response is { IsSuccess: true, Data: not null })
+            {
+                _companies = response.Data;
+            }
+            else
+            {
+                Snackbar.Add(Localizer["message-failed-to-load-companies"], Severity.Error);
+            }
+        }
+        finally
+        {
+            _companiesLoaded = true;
+            StateHasChanged();
+        }
+    }
 
     private string? ValidatePhoneNumber(string? phoneNumber)
     {

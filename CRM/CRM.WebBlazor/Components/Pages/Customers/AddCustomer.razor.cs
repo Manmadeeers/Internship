@@ -1,4 +1,5 @@
 using CRM.Model.InputModels.Customers;
+using CRM.Model.ViewModels.Companies;
 using MudBlazor;
 
 namespace CRM.WebBlazor.Components.Pages.Customers;
@@ -15,8 +16,8 @@ public  partial class AddCustomer
         LastName = string.Empty,
         PhoneNumber = string.Empty
     };
-    private string _companyName = string.Empty;
-    
+    private IReadOnlyList<CompanyViewModel> _companies = Array.Empty<CompanyViewModel>();
+    private bool _companiesLoaded;
     
     private async Task CreateCustomerAsync()
     {
@@ -33,15 +34,7 @@ public  partial class AddCustomer
         try
         {
             NormalizeModel();
-            if (string.IsNullOrEmpty(_companyName))
-            {
-                _model.CompanyId = null;
-            }
-            else
-            {
-                var company = await CompaniesService.GetCompanyByNameAsync(_companyName);
-                _model.CompanyId = company.Data?.Id;
-            }
+            
             var response = await CustomersService.CreateCustomerAsync(_model);
 
             if (!response.IsSuccess || response.Data is null)

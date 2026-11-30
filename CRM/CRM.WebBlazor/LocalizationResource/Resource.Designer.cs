@@ -800,5 +800,17 @@ namespace CRM.WebBlazor.LocalizationResource {
                 return ResourceManager.GetString("message-company-updated", resourceCulture);
             }
         }
+        
+        internal static string message_no_companies_available {
+            get {
+                return ResourceManager.GetString("message-no-companies-available", resourceCulture);
+            }
+        }
+        
+        internal static string message_company_added {
+            get {
+                return ResourceManager.GetString("message-company-added", resourceCulture);
+            }
+        }
     }
 }

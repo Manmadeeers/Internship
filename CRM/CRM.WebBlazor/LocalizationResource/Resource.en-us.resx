@@ -389,4 +389,10 @@
     <data name="message-company-updated" xml:space="preserve">
         <value>Company updated successfully</value>
     </data>
+    <data name="message-no-companies-available" xml:space="preserve">
+        <value>No companies available</value>
+    </data>
+    <data name="message-company-added" xml:space="preserve">
+        <value>Company added successfully</value>
+    </data>
 </root>
