@@ -15,6 +15,7 @@ public partial class EditCustomer
     private bool _loading = true;
     private string[] _formErrors = Array.Empty<string>();
     private string[] _submitErrors = Array.Empty<string>();
+    private string _companyName = string.Empty;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -42,12 +43,14 @@ public partial class EditCustomer
             }
 
             var customer = response.Data;
+            _companyName = customer.CompanyName ?? string.Empty;
             _model = new CustomerUpdateInputModel
             {
                 FirstName = customer.FirstName,
                 LastName = customer.LastName,
                 PhoneNumber = customer.PhoneNumber,
                 Email = customer.Email,
+                CompanyId = customer.CompanyId,
                 CompanyName = customer.CompanyName
             };
         }
@@ -83,12 +86,31 @@ public partial class EditCustomer
         try
         {
             NormalizeModel();
+            var normalizedCompanyName = _companyName.Trim();
+            if (normalizedCompanyName.Length == 0)
+            {
+                _model.CompanyId = null;
+            }
+            else
+            {
+                var companyResponse = await CompaniesService.GetCompanyByNameAsync(normalizedCompanyName);
+                if (!companyResponse.IsSuccess || companyResponse.Data is null)
+                {
+                    _submitErrors =
+                    [companyResponse.Message ?? Localizer["message-failed-to-load-company-name"]];
+                    return;
+                }
+
+                _model.CompanyId = companyResponse.Data.Id;
+            }
+
             var response = await CustomersService.UpdateCustomerAsync(Id, _model);
 
             if (!response.IsSuccess)
             {
                 _submitErrors =
                 [response.Message ?? Localizer["message-unable-to-update-customer"]];
+                Snackbar.Add(Localizer["message-unable-to-update-customer"], Severity.Error);
                 return;
             }
 
@@ -117,9 +139,6 @@ public partial class EditCustomer
         _model.Email = string.IsNullOrWhiteSpace(_model.Email)
             ? null
             : _model.Email.Trim().ToLowerInvariant();
-        _model.CompanyName = string.IsNullOrWhiteSpace(_model.CompanyName)
-            ? null
-            : _model.CompanyName.Trim();
     }
 
     private string? ValidatePhoneNumber(string? phoneNumber)

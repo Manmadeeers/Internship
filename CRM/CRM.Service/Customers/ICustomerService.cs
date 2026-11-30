@@ -9,7 +9,7 @@ namespace CRM.Service.Customers;
 public interface ICustomerService
 {
     Task<ResponseModel<IReadOnlyList<CustomerViewModel>>> GetAllCustomersAsync();
-    Task<ResponseModel<CustomerModel>>GetCustomerByIdAsync(Guid id);
+    Task<ResponseModel<CustomerViewModel>> GetCustomerByIdAsync(Guid id);
     Task<ResponseModel<CustomerViewModel>> CreateCustomer(CustomerCreateInputModel model);
     Task<ResponseModel<HttpStatusCode>> UpdateCustomer(Guid id, CustomerUpdateInputModel model);
     Task<ResponseModel<bool>> DeleteCustomer(Guid id);

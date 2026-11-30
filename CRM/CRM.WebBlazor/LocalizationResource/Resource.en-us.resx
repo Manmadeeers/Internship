@@ -359,4 +359,22 @@
     <data name="message-no-company" xml:space="preserve">
         <value>This customer is currently not attached to any known company</value>
     </data>
+    <data name="title-add-company" xml:space="preserve">
+        <value>Add company</value>
+    </data>
+    <data name="message-company-name-required" xml:space="preserve">
+        <value>Company name is required</value>
+    </data>
+    <data name="input-website" xml:space="preserve">
+        <value>Website</value>
+    </data>
+    <data name="message-website-required" xml:space="preserve">
+        <value>Website is required</value>
+    </data>
+    <data name="input-address" xml:space="preserve">
+        <value>Address</value>
+    </data>
+    <data name="message-unable-to-load-customers" xml:space="preserve">
+        <value>Unable to load customers</value>
+    </data>
 </root>

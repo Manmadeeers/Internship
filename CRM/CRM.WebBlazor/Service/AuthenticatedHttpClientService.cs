@@ -88,11 +88,11 @@ public class AuthenticatedHttpClientService(
                 }
                 return response;
             }
-            catch (HttpRequestException ex)
+            catch (HttpRequestException)
             {
                 await tokenStore.ClearStorageAsync(jsRuntime);
                 navigationManager.NavigateTo("/identity/login", forceLoad: true);
-                throw new Exception("Network error occurred while sending the request.", ex);
+                throw;
             }
         }
 

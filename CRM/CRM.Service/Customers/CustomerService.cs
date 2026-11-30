@@ -36,19 +36,33 @@ public class CustomerService(ApplicationDbContext context):ICustomerService
         };
     }
 
-    public async Task<ResponseModel<CustomerModel>> GetCustomerByIdAsync(Guid id)
+    public async Task<ResponseModel<CustomerViewModel>> GetCustomerByIdAsync(Guid id)
     {
-        var customer = await context.Customers.FirstOrDefaultAsync(c => c.Id == id);
+        var customer = await context.Customers
+            .AsNoTracking()
+            .Where(c => c.Id == id)
+            .Select(c => new CustomerViewModel
+            {
+                Id = c.Id,
+                CompanyId = c.CompanyId,
+                CompanyName = c.Company != null ? c.Company.Name : null,
+                FirstName = c.FirstName,
+                LastName = c.LastName,
+                Email = c.Email,
+                PhoneNumber = c.PhoneNumber
+            })
+            .FirstOrDefaultAsync();
+
         if (customer is null)
         {
-            return new ResponseModel<CustomerModel>
+            return new ResponseModel<CustomerViewModel>
             {
                 IsSuccess = false,
                 Message = "Customer not found"
             };
         }
 
-        return new ResponseModel<CustomerModel>
+        return new ResponseModel<CustomerViewModel>
         {
             IsSuccess = true,
             Message = "Customer loaded successfully",
@@ -187,9 +201,23 @@ public class CustomerService(ApplicationDbContext context):ICustomerService
             customerToUpdate.PhoneNumber = model.PhoneNumber;
         }
 
-        var companyIdExists = await context.Companies.AnyAsync(c => c.Id == model.CompanyId);
-        if (companyIdExists)
+        if (model.CompanyId is null)
         {
+            customerToUpdate.CompanyId = null;
+        }
+        else
+        {
+            var companyIdExists = await context.Companies.AnyAsync(c => c.Id == model.CompanyId);
+            if (!companyIdExists)
+            {
+                return new ResponseModel<HttpStatusCode>
+                {
+                    IsSuccess = false,
+                    Message = "Company not found",
+                    Data = HttpStatusCode.NotFound
+                };
+            }
+
             customerToUpdate.CompanyId = model.CompanyId;
         }
         

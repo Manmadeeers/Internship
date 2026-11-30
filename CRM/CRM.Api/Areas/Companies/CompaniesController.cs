@@ -11,7 +11,7 @@ namespace CRM.Api.Areas.Companies
     [DisplayName("Companies controller")]
     [Route("api/[controller]")]
     [ApiController]
-    // [Authorize]
+    [Authorize]
     public class CompaniesController(ICompaniesService companiesService) : ControllerBase
     {
         [HttpGet]

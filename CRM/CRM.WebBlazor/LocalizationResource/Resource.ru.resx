@@ -366,4 +366,22 @@
     <data name="message-no-company" xml:space="preserve">
         <value>Этот клиент сейчас не прикреплян к компании</value>
     </data>
+    <data name="title-add-company" xml:space="preserve">
+        <value>Добавить компанию</value>
+    </data>
+    <data name="message-company-name-required" xml:space="preserve">
+        <value>Имя компании обязательно</value>
+    </data>
+    <data name="input-website" xml:space="preserve">
+        <value>Веб-сайт</value>
+    </data>
+    <data name="message-website-required" xml:space="preserve">
+        <value>Веб-сайт обязателен</value>
+    </data>
+    <data name="input-address" xml:space="preserve">
+        <value>Адрес</value>
+    </data>
+    <data name="message-unable-to-load-customers" xml:space="preserve">
+        <value>Не удалось загрузить клиентов</value>
+    </data>
 </root>

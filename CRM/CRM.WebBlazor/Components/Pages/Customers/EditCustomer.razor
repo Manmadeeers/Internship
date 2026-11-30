@@ -1,9 +1,11 @@
 @page "/customers/edit-customer/{Id:guid}"
 
 @using CRM.Model.InputModels.Customers
+@using CRM.WebBlazor.Service.Companies
 @using CRM.WebBlazor.Service.Customers
 
 @inject ICustomersService CustomersService
+@inject ICompaniesService CompaniesService
 @inject IStringLocalizer<Resource> Localizer
 @inject ISnackbar Snackbar
 @inject NavigationManager NavManager
@@ -83,7 +85,7 @@
                 <MudItem xs="12">
                     <MudTextField T="string"
                                   Label="@Localizer["input-company-name"]"
-                                  @bind-Value="_model.CompanyName"
+                                  @bind-Value="_companyName"
                                   MaxLength="256"
                                   Immediate="true"
                                   Variant="Variant.Outlined"

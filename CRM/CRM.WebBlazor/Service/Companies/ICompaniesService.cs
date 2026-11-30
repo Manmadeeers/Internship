@@ -9,7 +9,7 @@ public interface ICompaniesService
     Task<ResponseModel<IReadOnlyList<CompanyViewModel>>> GetAllCompaniesAsync();
     Task<ResponseModel<CompanyViewModel>> GetCompanyByIdAsync(Guid? id);
     Task<ResponseModel<CompanyViewModel>>GetCompanyByNameAsync(string companyName);
-    Task<ResponseModel<bool>> CreateCompanyAsync(CompanyCreateInputModel model);
+    Task<ResponseModel<CompanyViewModel>> CreateCompanyAsync(CompanyCreateInputModel model);
     Task<ResponseModel<bool>> UpdateCompanyAsync(Guid id,CompanyUpdateInputModel model);
     Task<ResponseModel<bool>> DeleteCompanyAsync(Guid id);
 }

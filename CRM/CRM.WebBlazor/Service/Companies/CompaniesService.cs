@@ -30,9 +30,9 @@ public class CompaniesService(AuthenticatedHttpClientService httpClientService):
         return await httpClientService.GetAsync<CompanyViewModel>($"/api/companies/{companyName}");
     }
 
-    public Task<ResponseModel<bool>> CreateCompanyAsync(CompanyCreateInputModel model)
+    public async Task<ResponseModel<CompanyViewModel>> CreateCompanyAsync(CompanyCreateInputModel model)
     {
-        throw new NotImplementedException();
+        return await httpClientService.PostAsync<CompanyCreateInputModel, CompanyViewModel>("/api/companies/",model);
     }
 
     public Task<ResponseModel<bool>> UpdateCompanyAsync(Guid id, CompanyUpdateInputModel model)

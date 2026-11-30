@@ -740,5 +740,41 @@ namespace CRM.WebBlazor.LocalizationResource {
                 return ResourceManager.GetString("message-no-company", resourceCulture);
             }
         }
+        
+        internal static string title_add_company {
+            get {
+                return ResourceManager.GetString("title-add-company", resourceCulture);
+            }
+        }
+        
+        internal static string message_company_name_required {
+            get {
+                return ResourceManager.GetString("message-company-name-required", resourceCulture);
+            }
+        }
+        
+        internal static string input_website {
+            get {
+                return ResourceManager.GetString("input-website", resourceCulture);
+            }
+        }
+        
+        internal static string message_website_required {
+            get {
+                return ResourceManager.GetString("message-website-required", resourceCulture);
+            }
+        }
+        
+        internal static string input_address {
+            get {
+                return ResourceManager.GetString("input-address", resourceCulture);
+            }
+        }
+        
+        internal static string message_unable_to_load_customers {
+            get {
+                return ResourceManager.GetString("message-unable-to-load-customers", resourceCulture);
+            }
+        }
     }
 }
