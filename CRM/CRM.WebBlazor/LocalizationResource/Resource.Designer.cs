@@ -776,5 +776,29 @@ namespace CRM.WebBlazor.LocalizationResource {
                 return ResourceManager.GetString("message-unable-to-load-customers", resourceCulture);
             }
         }
+        
+        internal static string title_update_company {
+            get {
+                return ResourceManager.GetString("title-update-company", resourceCulture);
+            }
+        }
+        
+        internal static string message_update_company_description {
+            get {
+                return ResourceManager.GetString("message-update-company-description", resourceCulture);
+            }
+        }
+        
+        internal static string message_unable_to_update_company {
+            get {
+                return ResourceManager.GetString("message-unable-to-update-company", resourceCulture);
+            }
+        }
+        
+        internal static string message_company_updated {
+            get {
+                return ResourceManager.GetString("message-company-updated", resourceCulture);
+            }
+        }
     }
 }

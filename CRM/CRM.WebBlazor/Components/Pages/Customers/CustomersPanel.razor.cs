@@ -20,16 +20,15 @@ public partial class CustomersPanel
     private async Task DeleteCustomerAsync(CustomerViewModel customer)
     {
         var response = await CustomersService.DeleteCustomerAsync(customer.Id);
-        if (response)
-        {
-            await LoadCustomersAsync(); 
-            Snackbar.Add(Localizer["message-customer-deleted"], Severity.Success);
-        }
-        else
+        if (!response)
         {
             Snackbar.Add(Localizer["message-unable-to-delete-customer"], Severity.Error);
-            StateHasChanged();
+            return;
         }
+        
+        _customers = _customers.Where(x => x.Id != customer.Id).ToArray();
+        Snackbar.Add(Localizer["message-customer-deleted"], Severity.Success);
+        StateHasChanged();
     }
     
     private static string GetInitials(CustomerViewModel customer)

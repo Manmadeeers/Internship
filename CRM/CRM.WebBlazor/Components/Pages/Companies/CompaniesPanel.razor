@@ -9,7 +9,7 @@
 <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-6">
     <MudGrid AlignItems="AlignItems.Center" Class="mb-6">
         <MudItem xs="12" sm="8">
-            <MudText Typo="Typo.h4">Customers</MudText>
+            <MudText Typo="Typo.h4">Companies</MudText>
             <MudText Typo="Typo.body2" Color="Color.Secondary">
                 @_companies.Count @Localizer["label-companies"]
             </MudText>
@@ -139,7 +139,7 @@
                             <MudSpacer/>
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                            Color="Color.Primary"
-                                           Href="@($"/customers/edit-company/{company.Id}")"/>
+                                           Href="@($"/companies/edit-company/{company.Id}")"/>
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
                                            Color="Color.Error"
                                            OnClick=@( async (MouseEventArgs _)=> await DeleteCompanyAsync(company))/>
@@ -166,7 +166,7 @@
         
         var lastInitial = string.IsNullOrWhiteSpace(model.Name)
             ?string.Empty
-            : model.Name[..2];
+            : model.Name[..^1];
 
         return $"{firstInitial}{lastInitial}".ToUpperInvariant();
     }
@@ -183,6 +183,7 @@
             var response = await CompaniesService.GetAllCompaniesAsync();
             if (response is { IsSuccess: true, Data: not null })
             {
+                
                 _companies= response.Data;
             }
             else
@@ -204,15 +205,15 @@
     private async Task DeleteCompanyAsync(CompanyViewModel model)
     {
         var response = await CompaniesService.DeleteCompanyAsync(model.Id);
-        if (response.IsSuccess)
+        if (!response.IsSuccess)
         {
-           Snackbar.Add(Localizer["message-company-deleted"],Severity.Success);
+            Snackbar.Add(Localizer["message-unable-to-delete-company"], Severity.Error);
+            return;
         }
-        else
-        {
-            Snackbar.Add(Localizer["message-company-failed-to-delete"],Severity.Error);
-            StateHasChanged();
-        }
+        
+        _companies = _companies.Where(item=>item.Id != model.Id).ToList();
+        Snackbar.Add(Localizer["message-company-deleted"], Severity.Success);
+        StateHasChanged();
     }
 
     

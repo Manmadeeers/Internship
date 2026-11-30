@@ -31,7 +31,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.HasOne(customer => customer.Company)
                 .WithMany(company => company.Customers)
                 .HasForeignKey(customer => customer.CompanyId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<CompanyModel>(entity =>

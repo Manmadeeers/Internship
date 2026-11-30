@@ -39,12 +39,25 @@ public class AuthenticatedHttpClientService(
 
     public async Task<ResponseModel<bool>> DeleteAsync<TResponse>(string url)
     {
-        var request = new HttpRequestMessage(HttpMethod.Delete, url);
-        var response = await SendAsync(request);
-        response.EnsureSuccessStatusCode();
-        
-        var result = await response.Content.ReadFromJsonAsync<ResponseModel<bool>>();
-        return result ?? new ResponseModel<bool> { IsSuccess = true };
+        using var request = new HttpRequestMessage(HttpMethod.Delete, url);
+        using var response = await SendAsync(request);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return new ResponseModel<bool>
+            {
+                IsSuccess = false,
+                Message = response.ReasonPhrase,
+                Data = false
+            };
+        }
+
+        // Both delete endpoints return HTTP 204, which deliberately has no JSON body.
+        return new ResponseModel<bool>
+        {
+            IsSuccess = true,
+            Data = true
+        };
     }
     
     private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request)

@@ -384,4 +384,16 @@
     <data name="message-unable-to-load-customers" xml:space="preserve">
         <value>Unable to load customers</value>
     </data>
+    <data name="title-update-company" xml:space="preserve">
+        <value>Update company</value>
+    </data>
+    <data name="message-update-company-description" xml:space="preserve">
+        <value>Update necessary fields</value>
+    </data>
+    <data name="message-unable-to-update-company" xml:space="preserve">
+        <value>Unable to update company</value>
+    </data>
+    <data name="message-company-updated" xml:space="preserve">
+        <value>Company updated successfully</value>
+    </data>
 </root>

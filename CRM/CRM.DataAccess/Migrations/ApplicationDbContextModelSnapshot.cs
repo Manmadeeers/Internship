@@ -364,7 +364,7 @@ namespace CRM.DataAccess.Migrations
                     b.HasOne("CRM.Model.Companies.CompanyModel", "Company")
                         .WithMany("Customers")
                         .HasForeignKey("CompanyId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Company");
                 });

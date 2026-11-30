@@ -377,4 +377,16 @@
     <data name="message-unable-to-load-customers" xml:space="preserve">
         <value>Не удалось загрузить клиентов</value>
     </data>
+    <data name="title-update-company" xml:space="preserve">
+        <value>Обновить компанию</value>
+    </data>
+    <data name="message-update-company-description" xml:space="preserve">
+        <value>Обновите необходимые поля</value>
+    </data>
+    <data name="message-unable-to-update-company" xml:space="preserve">
+        <value>Не удалось обновить компанию</value>
+    </data>
+    <data name="message-company-updated" xml:space="preserve">
+        <value>Компания успешно обновлена</value>
+    </data>
 </root>

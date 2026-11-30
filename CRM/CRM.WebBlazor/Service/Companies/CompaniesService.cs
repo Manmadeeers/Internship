@@ -1,3 +1,4 @@
+using System.Net;
 using CRM.Model.ApplicationModels;
 using CRM.Model.InputModels.Companies;
 using CRM.Model.ViewModels.Companies;
@@ -35,13 +36,13 @@ public class CompaniesService(AuthenticatedHttpClientService httpClientService):
         return await httpClientService.PostAsync<CompanyCreateInputModel, CompanyViewModel>("/api/companies/",model);
     }
 
-    public Task<ResponseModel<bool>> UpdateCompanyAsync(Guid id, CompanyUpdateInputModel model)
+    public async Task<ResponseModel<HttpStatusCode>> UpdateCompanyAsync(Guid id, CompanyUpdateInputModel model)
     {
-        throw new NotImplementedException();
+        return await httpClientService.PutAsync<CompanyUpdateInputModel, HttpStatusCode>($"api/companies/{id}", model);
     }
 
-    public Task<ResponseModel<bool>> DeleteCompanyAsync(Guid id)
+    public async Task<ResponseModel<bool>> DeleteCompanyAsync(Guid id)
     {
-        throw new NotImplementedException();
+        return await httpClientService.DeleteAsync<bool>($"/api/companies/{id}");
     }
 }
