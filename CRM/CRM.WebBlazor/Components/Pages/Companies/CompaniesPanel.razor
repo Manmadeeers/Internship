@@ -1,0 +1,225 @@
+@page "/companies/panel"
+@using CRM.Model.ViewModels.Companies
+@using CRM.WebBlazor.Service.Companies
+
+@inject IStringLocalizer<Resource> Localizer
+@inject ICompaniesService CompaniesService
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-6">
+    <MudGrid AlignItems="AlignItems.Center" Class="mb-6">
+        <MudItem xs="12" sm="8">
+            <MudText Typo="Typo.h4">Companies</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                @_companies.Count @Localizer["label-companies"]
+            </MudText>
+        </MudItem>
+
+        <MudItem xs="12" sm="4" Style="display: flex; justify-content: flex-end;">
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.AddBusiness"
+                       Href="/companies/add-company">
+                @Localizer["button-add-company"]
+            </MudButton>
+        </MudItem>
+    </MudGrid>
+
+    @if (_loading)
+    {
+        <MudPaper Class="pa-8" Outlined="true">
+            <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                <MudProgressCircular Indeterminate="true" Color="Color.Primary"/>
+                <MudText>@Localizer["message-loading-companies"]</MudText>
+            </MudStack>
+        </MudPaper>
+    }
+    else if (_companies.Count == 0)
+    {
+        <MudPaper Class="pa-8 text-center" Outlined="true">
+            <MudIcon Icon="@Icons.Material.Filled.Business"
+                     Size="Size.Large"
+                     Color="Color.Secondary"/>
+
+            <MudText Typo="Typo.h6" Class="mt-2">
+                @Localizer["message-no-companies-found"]
+            </MudText>
+
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                @Localizer["message-add-company"]
+            </MudText>
+        </MudPaper>
+    }
+    else
+    {
+        <MudGrid Spacing="3">
+            @foreach (var company in _companies)
+            {
+                <MudItem xs="12" sm="6" md="4" xl="3" Class="d-flex">
+                    <MudCard Outlined="true"
+                             Class="d-flex flex-column"
+                             Style="width: 100%; height: 100%; overflow: hidden;">
+                        <MudCardHeader>
+                            <CardHeaderAvatar>
+                                <MudAvatar Color="Color.Primary">
+                                    @GetInitials(company)
+                                </MudAvatar>
+                            </CardHeaderAvatar>
+
+                            <CardHeaderContent>
+                                <MudText Typo="Typo.h6">
+                                    @company.Name
+                                </MudText>
+                            </CardHeaderContent>
+                        </MudCardHeader>
+
+                        <MudCardContent Class="flex-grow-1">
+                            <MudStack Spacing="2">
+                                <MudStack
+                                    Row="true"
+                                    AlignItems="AlignItems.Center"
+                                    Spacing="2">
+                                    <MudIcon
+                                        Icon="@Icons.Material.Filled.Web"
+                                        Size="Size.Small"
+                                        Color="Color.Secondary"/>
+                                    <MudText @Typo="Typo.body2"
+                                             Style="overflow-wrap: anywhere; min-width: 0;">
+                                        @company.WebSite
+                                    </MudText>
+                                </MudStack>
+                            </MudStack>
+                            <MudStack Spacing="2">
+                                @if (!string.IsNullOrWhiteSpace(company.Email))
+                                {
+                                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                                        <MudIcon Icon="@Icons.Material.Filled.Email"
+                                                 Size="Size.Small"
+                                                 Color="Color.Secondary"/>
+                                        <MudText Typo="Typo.body2"
+                                                 Style="overflow-wrap: anywhere; min-width: 0;">
+                                            @company.Email
+                                        </MudText>
+                                    </MudStack>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(company.Phone))
+                                {
+                                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                                        <MudIcon Icon="@Icons.Material.Filled.Phone"
+                                                 Size="Size.Small"
+                                                 Color="Color.Secondary"/>
+                                        <MudText Typo="Typo.body2">
+                                            @FormatPhoneNumber(company.Phone)
+                                        </MudText>
+                                    </MudStack>
+                                }
+                                
+                                @if (!string.IsNullOrWhiteSpace(company.Address))
+                                {
+                                    <MudStack
+                                        Row="true"
+                                        AlignItems="AlignItems.Center"
+                                        Spacing="2">
+                                        <MudIcon
+                                            Icon="@Icons.Material.Filled.House"/>
+                                        
+                                        <MudText
+                                            Typo="Typo.body2">
+                                            @company.Address
+                                        </MudText>
+                                    </MudStack>
+                                }
+                            </MudStack>
+                        </MudCardContent>
+
+                        <MudDivider/>
+
+                        <MudCardActions Class="pa-3">
+                            <MudSpacer/>
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                           Color="Color.Primary"
+                                           Href="@($"/companies/edit-company/{company.Id}")"/>
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                           Color="Color.Error"
+                                           OnClick=@( async (MouseEventArgs _)=> await DeleteCompanyAsync(company))/>
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            }
+        </MudGrid>
+    }
+</MudContainer>
+
+
+
+
+@code {
+    private bool _loading = true;
+    private IReadOnlyList<CompanyViewModel> _companies = Array.Empty<CompanyViewModel>();
+    
+    private static string GetInitials(CompanyViewModel model)
+    {
+        var firstInitial = string.IsNullOrWhiteSpace(model.Name)
+            ? string.Empty
+            : model.Name[..1];
+        
+        var lastInitial = string.IsNullOrWhiteSpace(model.Name)
+            ?string.Empty
+            : model.Name[..^1];
+
+        return $"{firstInitial}{lastInitial}".ToUpperInvariant();
+    }
+    
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            var response = await CompaniesService.GetAllCompaniesAsync();
+            if (response is { IsSuccess: true, Data: not null })
+            {
+                
+                _companies= response.Data;
+            }
+            else
+            {
+                Snackbar.Add(Localizer["message-unable-to-load-companies"], Severity.Error);
+            }
+        }
+        catch (Exception)
+        {
+            Snackbar.Add(Localizer["message-error-while-loading-companies"], Severity.Error);
+        }
+        finally
+        {
+            _loading = false;
+            StateHasChanged();
+        }
+    }
+    
+    private async Task DeleteCompanyAsync(CompanyViewModel model)
+    {
+        var response = await CompaniesService.DeleteCompanyAsync(model.Id);
+        if (!response.IsSuccess)
+        {
+            Snackbar.Add(Localizer["message-unable-to-delete-company"], Severity.Error);
+            return;
+        }
+        
+        _companies = _companies.Where(item=>item.Id != model.Id).ToList();
+        Snackbar.Add(Localizer["message-company-deleted"], Severity.Success);
+        StateHasChanged();
+    }
+
+    
+    private static string FormatPhoneNumber(string phoneNumber)
+    {
+        return phoneNumber.StartsWith('+') ? phoneNumber : $"+{phoneNumber}";
+    }
+    
+}

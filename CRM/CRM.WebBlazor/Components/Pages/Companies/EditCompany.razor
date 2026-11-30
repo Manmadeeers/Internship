@@ -1,0 +1,229 @@
+@page "/companies/edit-company/{Id:guid}"
+@using CRM.Model.InputModels.Companies
+@using CRM.WebBlazor.Service.Companies
+
+@inject IStringLocalizer<Resource> Localizer
+@inject NavigationManager NavManager
+@inject ISnackbar Snackbar
+@inject ICompaniesService CompaniesService
+
+<PageTitle>@Localizer["title-update-company"]</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="py-6">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-6">
+        <MudIconButton Icon="@Icons.Material.Filled.ArrowBack"
+                       Color="Color.Primary"
+                       OnClick="@GoBack"/>
+        <div>
+            <MudText Typo="Typo.h4">@Localizer["title-update-company"]</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                @Localizer["message-update-company-description"]
+            </MudText>
+        </div>
+    </MudStack>
+    <MudPaper Class="pa-6" Outlined="true" Style="position: relative;">
+        <MudForm @ref="_form"
+                 Model="@_model"
+                 @bind-IsValid="@_isValid"
+                 @bind-Errors="@_formErrors"
+                 Disabled="@_loading">
+
+            <MudGrid Spacing="3">
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string"
+                                  Label="@Localizer["input-company-name"]"
+                                  @bind-Value="_model.Name"
+                                  MaxLength="100"
+                                  Immediate="true"
+                                  Variant="Variant.Outlined"/>
+                </MudItem>
+
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string"
+                                  Label="@Localizer["input-website"]"
+                                  @bind-Value="_model.WebSite"
+                                  MaxLength="100"
+                                  Immediate="true"
+                                  Variant="Variant.Outlined"/>
+                </MudItem>
+
+                <MudItem xs="12">
+                    <MudTextField T="string"
+                                  Label="@Localizer["input-phone-number"]"
+                                  @bind-Value="_model.Phone"
+                                  InputType="InputType.Telephone"
+                                  Validation="@ValidatePhoneNumber"
+                                  MaxLength="30"
+                                  Immediate="true"
+                                  Variant="Variant.Outlined"
+                                  Adornment="Adornment.Start"
+                                  AdornmentIcon="@Icons.Material.Filled.Phone"/>
+                </MudItem>
+
+                <MudItem xs="12">
+                    <MudTextField T="string"
+                                  Label="@Localizer["input-email"]"
+                                  @bind-Value="_model.Email"
+                                  InputType="InputType.Email"
+                                  Validation="@(new EmailOnlyAttribute { ErrorMessage = Localizer["message-email-format"] })"
+                                  MaxLength="256"
+                                  Immediate="true"
+                                  Variant="Variant.Outlined"
+                                  Adornment="Adornment.Start"
+                                  AdornmentIcon="@Icons.Material.Filled.Email"/>
+                </MudItem>
+
+                <MudItem xs="12">
+                    <MudTextField T="string"
+                                  Label="@Localizer["input-address"]"
+                                  @bind-Value="_model.Address"
+                                  MaxLength="256"
+                                  Immediate="true"
+                                  Variant="Variant.Outlined"
+                                  Adornment="Adornment.Start"
+                                  AdornmentIcon="@Icons.Material.Filled.Business"/>
+                </MudItem>
+            </MudGrid>
+
+            @if (_submitErrors.Length > 0)
+            {
+                <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mt-4">
+                    @foreach (var error in _submitErrors)
+                    {
+                        <MudText>@error</MudText>
+                    }
+                </MudAlert>
+            }
+
+            <MudStack Row="true"
+                      Justify="Justify.FlexEnd"
+                      Spacing="2"
+                      Class="mt-6">
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Default"
+                           Disabled="@_loading"
+                           OnClick="@GoBack">
+                    @Localizer["button-cancel"]
+                </MudButton>
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Save"
+                           Disabled="@_loading"
+                           OnClick="@UpdateCompanyAsync">
+                    @Localizer["button-update"]
+                </MudButton>
+            </MudStack>
+        </MudForm>
+
+        <LoadingSpinner Loading="@_loading"/>
+    </MudPaper>
+</MudContainer>
+
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private bool _loading;
+    private MudForm _form = new();
+    private CompanyUpdateInputModel _model = new();
+    private bool _isValid;
+    private string[]_formErrors = Array.Empty<string>();
+    private string[] _submitErrors = Array.Empty<string>();
+    
+    
+    private async Task UpdateCompanyAsync()
+    {
+        await _form.ValidateAsync();
+
+        if (!_form.IsValid || _loading)
+        {
+            return;
+        }
+
+        _loading = true;
+        _submitErrors = Array.Empty<string>();
+
+        try
+        {
+            NormalizeModel();
+
+            var response = await CompaniesService.UpdateCompanyAsync(Id, _model);
+
+            if (!response.IsSuccess)
+            {
+                _submitErrors =
+                    [response.Message ?? Localizer["message-unable-to-update-company"]];
+                Snackbar.Add(Localizer["message-unable-to-update-company"], Severity.Error);
+                return;
+            }
+
+            Snackbar.Add(Localizer["message-company-updated"], Severity.Success);
+            NavManager.NavigateTo("/companies/panel");
+        }
+        catch (HttpRequestException)
+        {
+            _submitErrors = [Localizer["message-unable-to-update-company"]];
+            Snackbar.Add(Localizer["message-unable-to-update-company"], Severity.Error);
+        }
+        catch (TaskCanceledException)
+        {
+            _submitErrors = [Localizer["message-unable-to-update-company"]];
+            Snackbar.Add(Localizer["message-unable-to-update-company"], Severity.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void NormalizeModel()
+    {
+        _model.Name = _model.Name?.Trim();
+        _model.WebSite = _model.WebSite?.Trim();
+
+        if (!string.IsNullOrWhiteSpace(_model.Phone))
+        {
+            _model.Phone = _model.Phone?.Trim();
+        }
+
+        if (!string.IsNullOrWhiteSpace(_model.Email))
+        {
+            _model.Email = _model.Email?.Trim();
+        }
+
+        if (!string.IsNullOrWhiteSpace(_model.Address))
+        {
+            _model.Address =  _model.Address?.Trim();
+        }
+    
+
+}
+
+    
+    private void GoBack()
+    {
+        NavManager.NavigateTo("/companies/panel");
+    }
+    
+    private string? ValidatePhoneNumber(string? phoneNumber)
+    {
+        if (string.IsNullOrWhiteSpace(phoneNumber))
+        {
+            return null;
+        }
+
+        var trimmedPhoneNumber = phoneNumber.Trim();
+        var allowedCharacters = trimmedPhoneNumber.All(character =>
+            char.IsDigit(character) || character is '+' or ' ' or '-' or '(' or ')');
+        var digitCount = trimmedPhoneNumber.Count(char.IsDigit);
+        var plusCount = trimmedPhoneNumber.Count(character => character == '+');
+        var plusPlacementIsValid = plusCount == 0 ||
+                                   plusCount == 1 && trimmedPhoneNumber.StartsWith('+');
+
+        return (allowedCharacters && plusPlacementIsValid && digitCount is >= 7 and <= 15
+            ? null
+            : Localizer["message-phone-format"])!;
+    }
+}
