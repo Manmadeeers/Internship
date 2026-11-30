@@ -28,6 +28,13 @@ namespace CRM.Api.Areas.Companies
             return response.IsSuccess ? Ok(response) : NotFound();
         }
 
+        [HttpGet("{name}")]
+        public async Task<IActionResult> GetCompanyByName(string name)
+        {
+            var response = await companiesService.GetCompanyByNameAsync(name);
+            return response.IsSuccess ? Ok(response) : NotFound();
+        }
+
         [HttpPost]
         public async Task<IActionResult> AddCompany([FromBody] CompanyCreateInputModel model)
         {

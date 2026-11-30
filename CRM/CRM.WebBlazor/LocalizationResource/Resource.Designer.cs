@@ -644,5 +644,101 @@ namespace CRM.WebBlazor.LocalizationResource {
                 return ResourceManager.GetString("message-update-customer-description", resourceCulture);
             }
         }
+        
+        internal static string message_unable_to_load_customer {
+            get {
+                return ResourceManager.GetString("message-unable-to-load-customer", resourceCulture);
+            }
+        }
+        
+        internal static string message_unable_to_update_customer {
+            get {
+                return ResourceManager.GetString("message-unable-to-update-customer", resourceCulture);
+            }
+        }
+        
+        internal static string message_customer_updated {
+            get {
+                return ResourceManager.GetString("message-customer-updated", resourceCulture);
+            }
+        }
+        
+        internal static string message_customer_not_found {
+            get {
+                return ResourceManager.GetString("message-customer-not-found", resourceCulture);
+            }
+        }
+        
+        internal static string message_failed_to_load_company_name {
+            get {
+                return ResourceManager.GetString("message-failed-to-load-company-name", resourceCulture);
+            }
+        }
+        
+        internal static string label_companies {
+            get {
+                return ResourceManager.GetString("label-companies", resourceCulture);
+            }
+        }
+        
+        internal static string button_add_company {
+            get {
+                return ResourceManager.GetString("button-add-company", resourceCulture);
+            }
+        }
+        
+        internal static string menu_companies_panel {
+            get {
+                return ResourceManager.GetString("menu-companies-panel", resourceCulture);
+            }
+        }
+        
+        internal static string message_loading_companies {
+            get {
+                return ResourceManager.GetString("message-loading-companies", resourceCulture);
+            }
+        }
+        
+        internal static string message_no_companies_found {
+            get {
+                return ResourceManager.GetString("message-no-companies-found", resourceCulture);
+            }
+        }
+        
+        internal static string message_add_company {
+            get {
+                return ResourceManager.GetString("message-add-company", resourceCulture);
+            }
+        }
+        
+        internal static string message_company_deleted {
+            get {
+                return ResourceManager.GetString("message-company-deleted", resourceCulture);
+            }
+        }
+        
+        internal static string message_company_failed_to_delete {
+            get {
+                return ResourceManager.GetString("message-company-failed-to-delete", resourceCulture);
+            }
+        }
+        
+        internal static string message_unable_to_load_companies {
+            get {
+                return ResourceManager.GetString("message-unable-to-load-companies", resourceCulture);
+            }
+        }
+        
+        internal static string message_error_while_loading_companies {
+            get {
+                return ResourceManager.GetString("message-error-while-loading-companies", resourceCulture);
+            }
+        }
+        
+        internal static string message_no_company {
+            get {
+                return ResourceManager.GetString("message-no-company", resourceCulture);
+            }
+        }
     }
 }

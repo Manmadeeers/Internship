@@ -17,8 +17,6 @@ public class CustomerModel
     [MaxLength(32)]
     public string? PhoneNumber { get; set; }
     
-    [MaxLength(256)]
-    public string?CompanyName { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
     [Timestamp]

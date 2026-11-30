@@ -1,10 +1,12 @@
 @page "/customers/add-customer"
+@using CRM.WebBlazor.Service.Companies
 @using CRM.WebBlazor.Service.Customers
 
 @inject ICustomersService CustomersService
 @inject IStringLocalizer<Resource> Localizer
 @inject ISnackbar Snackbar
 @inject NavigationManager NavManager
+@inject ICompaniesService CompaniesService
 
 <PageTitle>@Localizer["title-add-customer"]</PageTitle>
 
@@ -82,7 +84,7 @@
                 <MudItem xs="12">
                     <MudTextField T="string"
                                   Label="@Localizer["input-company-name"]"
-                                  @bind-Value="_model.CompanyName"
+                                  @bind-Value="_companyName"
                                   MaxLength="256"
                                   Immediate="true"
                                   Variant="Variant.Outlined"

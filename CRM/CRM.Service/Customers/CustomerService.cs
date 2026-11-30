@@ -11,10 +11,24 @@ namespace CRM.Service.Customers;
 
 public class CustomerService(ApplicationDbContext context):ICustomerService
 {
-    public async Task<ResponseModel<IReadOnlyList<CustomerModel>>> GetAllCustomersAsync()
+    public async Task<ResponseModel<IReadOnlyList<CustomerViewModel>>> GetAllCustomersAsync()
     {
-        var customers = await context.Customers.AsNoTracking().ToListAsync();
-        return new ResponseModel<IReadOnlyList<CustomerModel>>
+        var customers = await context.Customers
+            .AsNoTracking()
+            .Select(c => new CustomerViewModel
+            {
+                Id = c.Id,
+                CompanyId = c.CompanyId,
+                CompanyName = c.Company != null ? c.Company.Name : null,
+                FirstName = c.FirstName,
+                LastName = c.LastName,
+                Email = c.Email,
+                PhoneNumber = c.PhoneNumber
+            })
+            .ToListAsync();
+
+
+        return new ResponseModel<IReadOnlyList<CustomerViewModel>>
         {
             IsSuccess = true,
             Message = "Customers loaded successfully",
@@ -70,6 +84,16 @@ public class CustomerService(ApplicationDbContext context):ICustomerService
             };
         }
 
+        var companyExists = await context.Companies.AnyAsync(c => c.Id == model.CompanyId);
+        if (!companyExists)
+        {
+            return new ResponseModel<CustomerViewModel>
+            {
+                IsSuccess = false,
+                Message = "Company not found"
+            };
+        }
+
         var customer = new CustomerModel
         {
             Id = Guid.NewGuid(),
@@ -77,7 +101,7 @@ public class CustomerService(ApplicationDbContext context):ICustomerService
             LastName = model.LastName,
             Email = model.Email,
             PhoneNumber = model.PhoneNumber,
-            CompanyName = model.CompanyName
+            CompanyId = model.CompanyId
         };
 
         context.Customers.Add(customer);
@@ -105,7 +129,7 @@ public class CustomerService(ApplicationDbContext context):ICustomerService
                 LastName=customer.LastName,
                 Email=customer.Email,
                 PhoneNumber=customer.PhoneNumber,
-                CompanyName=customer.CompanyName
+                CompanyId = customer.CompanyId
             }
         };
 
@@ -163,11 +187,12 @@ public class CustomerService(ApplicationDbContext context):ICustomerService
             customerToUpdate.PhoneNumber = model.PhoneNumber;
         }
 
-        if (!string.IsNullOrEmpty(model.CompanyName))
+        var companyIdExists = await context.Companies.AnyAsync(c => c.Id == model.CompanyId);
+        if (companyIdExists)
         {
-            customerToUpdate.CompanyName = model.CompanyName;
+            customerToUpdate.CompanyId = model.CompanyId;
         }
-
+        
         try
         {
             await context.SaveChangesAsync();

@@ -330,4 +330,40 @@
     <data name="message-customer-not-found" xml:space="preserve">
         <value>Клиент не найден</value>
     </data>
+    <data name="message-failed-to-load-company-name" xml:space="preserve">
+        <value>Не удалось загрузить имя компании</value>
+    </data>
+    <data name="label-companies" xml:space="preserve">
+        <value>Компания(ий)</value>
+    </data>
+    <data name="button-add-company" xml:space="preserve">
+        <value>Добавить компанию</value>
+    </data>
+    <data name="menu-companies-panel" xml:space="preserve">
+        <value>Все компании</value>
+    </data>
+    <data name="message-loading-companies" xml:space="preserve">
+        <value>Загрузка компаний</value>
+    </data>
+    <data name="message-no-companies-found" xml:space="preserve">
+        <value>Компаний не найдено</value>
+    </data>
+    <data name="message-add-company" xml:space="preserve">
+        <value>Нажмите "Добавить компанию"</value>
+    </data>
+    <data name="message-company-deleted" xml:space="preserve">
+        <value>Компания успешно удалена</value>
+    </data>
+    <data name="message-company-failed-to-delete" xml:space="preserve">
+        <value>Не удалось удалить компанию</value>
+    </data>
+    <data name="message-unable-to-load-companies" xml:space="preserve">
+        <value>Не удалось загрузить компании</value>
+    </data>
+    <data name="message-error-while-loading-companies" xml:space="preserve">
+        <value>Ошибка в процессе загрузки компаний</value>
+    </data>
+    <data name="message-no-company" xml:space="preserve">
+        <value>Этот клиент сейчас не прикреплян к компании</value>
+    </data>
 </root>

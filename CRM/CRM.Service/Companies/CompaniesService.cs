@@ -41,6 +41,46 @@ public class CompaniesService(ApplicationDbContext context):ICompaniesService
         };
     }
 
+    public async Task<ResponseModel<CompanyViewModel>> GetCompanyByNameAsync(string companyName)
+    {
+        if (string.IsNullOrWhiteSpace(companyName))
+        {
+            return new ResponseModel<CompanyViewModel>
+            {
+                IsSuccess = false,
+                Message = "Company name was null",
+                Data = null
+            };
+
+        }
+
+        var company = await context.Companies.FirstOrDefaultAsync(c => c.Name.ToLower() == companyName.ToLower());
+        if (company is null)
+        {
+            return new ResponseModel<CompanyViewModel>
+            {
+                IsSuccess = false,
+                Message = "Company not found",
+                Data = null
+            };
+        }
+
+        return new ResponseModel<CompanyViewModel>
+        {
+            IsSuccess = true,
+            Message = "Company found",
+            Data = new CompanyViewModel
+            {
+                Id = company.Id,
+                Name = company.Name,
+                WebSite = company.WebSite,
+                Email = company.Email,
+                Address = company.Address,
+                Phone = company.Phone
+            }
+        };
+    }
+
     public async Task<ResponseModel<CompanyViewModel>> CreateCompanyAsync(CompanyCreateInputModel model)
     {
         ArgumentNullException.ThrowIfNull(model.Name);

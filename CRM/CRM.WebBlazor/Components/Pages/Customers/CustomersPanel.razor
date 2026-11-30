@@ -1,12 +1,14 @@
 @page "/customers/panel"
+@using CRM.Model.Customers
 @using CRM.Model.ViewModels.Customers
+@using CRM.WebBlazor.Service.Companies
 @using CRM.WebBlazor.Service.Customers
 
 @inject ICustomersService CustomersService
 @inject ISnackbar Snackbar
 @inject IStringLocalizer<Resource> Localizer
 @inject NavigationManager NavManager
-
+@inject ICompaniesService CompaniesService
 <PageTitle>Customers</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-6">
@@ -80,6 +82,12 @@
                                         @customer.CompanyName
                                     </MudText>
                                 }
+                                else
+                                {
+                                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                        @Localizer["message-no-company"]
+                                    </MudText>
+                                }
                             </CardHeaderContent>
                         </MudCardHeader>
 
@@ -133,6 +141,14 @@
 
 @code {
     private bool _loading = true;
+
+    private async Task<string> GetCustomersCompanyNameAsync(CustomerViewModel model)
+    {
+        var company = await CompaniesService.GetCompanyByIdAsync(model.CompanyId);
+        
+        return company.Data!.Name;
+        
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

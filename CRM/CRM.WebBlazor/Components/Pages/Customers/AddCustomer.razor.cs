@@ -15,6 +15,7 @@ public  partial class AddCustomer
         LastName = string.Empty,
         PhoneNumber = string.Empty
     };
+    private string _companyName = string.Empty;
     
     
     private async Task CreateCustomerAsync()
@@ -32,6 +33,15 @@ public  partial class AddCustomer
         try
         {
             NormalizeModel();
+            if (string.IsNullOrEmpty(_companyName))
+            {
+                _model.CompanyId = null;
+            }
+            else
+            {
+                var company = await CompaniesService.GetCompanyByNameAsync(_companyName);
+                _model.CompanyId = company.Data?.Id;
+            }
             var response = await CustomersService.CreateCustomerAsync(_model);
 
             if (!response.IsSuccess || response.Data is null)
@@ -67,9 +77,6 @@ public  partial class AddCustomer
         _model.Email = string.IsNullOrWhiteSpace(_model.Email)
             ? null
             : _model.Email.Trim().ToLowerInvariant();
-        _model.CompanyName = string.IsNullOrWhiteSpace(_model.CompanyName)
-            ? null
-            : _model.CompanyName.Trim();
     }
 
 }
